@@ -1,0 +1,28 @@
+name: Auto Build
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: auto-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build solution (unsigned)
+        run: msbuild GsDriver.sln /p:Configuration=Release /p:Platform=x64 /m
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GsDriver-unsigned-${{ github.sha }}
+          path: |
+            **/*.sys
+            **/*.exe
+            **/*.dll
+            **/*.inf
+            **/*.cat
+          if-no-files-found: warn

@@ -22,7 +22,19 @@ jobs:
       - name: Convert GBK sources to UTF-8 (runner copy only)
         shell: pwsh
         run: |
-          python -c "import pathlib; [f.write_bytes(f.read_bytes().decode('gbk',errors='ignore').encode('utf-8-sig')) for f in pathlib.Path('.').rglob('*') if f.suffix.lower() in ('.cpp','.h','.c','.hpp')]"
+          @'
+          import pathlib
+          for f in pathlib.Path('.').rglob('*'):
+              if f.suffix.lower() not in ('.cpp','.h','.c','.hpp'):
+                  continue
+              data = f.read_bytes()
+              try:
+                  data.decode('utf-8')
+                  continue
+              except UnicodeDecodeError:
+                  f.write_bytes(data.decode('gbk', errors='ignore').encode('utf-8-sig'))
+          '@ | Set-Content convert.py -Encoding utf8
+          python convert.py
       - name: Build solution (unsigned)
         shell: pwsh
         run: |

@@ -19,6 +19,10 @@ jobs:
           Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2324617" -OutFile "$env:TEMP\wdksetup.exe"
           $proc = Start-Process "$env:TEMP\wdksetup.exe" -ArgumentList "/features","+","/quiet" -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "WDK setup failed: $($proc.ExitCode)" }
+      - name: Convert GBK sources to UTF-8 (runner copy only)
+        shell: pwsh
+        run: |
+          python -c "import pathlib; [f.write_bytes(f.read_bytes().decode('gbk',errors='ignore').encode('utf-8-sig')) for f in pathlib.Path('.').rglob('*') if f.suffix.lower() in ('.cpp','.h','.c','.hpp')]"
       - name: Build solution (unsigned)
         shell: pwsh
         run: |
@@ -31,7 +35,7 @@ jobs:
           $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and (Test-Path (Join-Path $_.FullName "km\ntifs.h")) } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1 -ExpandProperty Name
           if (-not $sdk) { throw "WDK km headers (ntifs.h) not found" }
           Write-Host "Using Windows SDK $sdk"
-          & $msbuild $sln.FullName /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=$sdk /p:TargetVersion=Windows10 "/p:AdditionalOptions=/source-charset:.936" /m
+          & $msbuild $sln.FullName /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=$sdk /p:TargetVersion=Windows10 /m
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:

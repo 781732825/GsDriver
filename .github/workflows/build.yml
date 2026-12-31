@@ -13,9 +13,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/setup-msbuild@v2
       - name: Build solution (unsigned)
-        run: msbuild GsDriver.sln /p:Configuration=Release /p:Platform=x64 /m
+        shell: pwsh
+        run: |
+          $sln = Get-ChildItem -Recurse -Filter *.sln | Select-Object -First 1
+          if (-not $sln) { throw "No .sln found" }
+          Write-Host "Building $($sln.FullName)"
+          msbuild $sln.FullName /p:Configuration=Release /p:Platform=x64 /m
       - uses: actions/upload-artifact@v4
         with:
           name: GsDriver-unsigned-${{ github.sha }}

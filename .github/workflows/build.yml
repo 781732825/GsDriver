@@ -15,7 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Windows Driver Kit
         shell: pwsh
-        run: winget install --id Microsoft.WindowsWDK.10.0.22621 --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+        run: |
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2324617" -OutFile "$env:TEMP\wdksetup.exe"
+          $proc = Start-Process "$env:TEMP\wdksetup.exe" -ArgumentList "/features","+","/quiet" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "WDK setup failed: $($proc.ExitCode)" }
       - name: Build solution (unsigned)
         shell: pwsh
         run: |

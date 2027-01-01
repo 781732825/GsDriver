@@ -4,7 +4,7 @@ on:
     branches: [master, main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: auto-build-${{ github.ref }}
   cancel-in-progress: true
@@ -63,3 +63,23 @@ jobs:
             **/*.inf
             **/*.cat
           if-no-files-found: warn
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: auto-build-${{ github.run_number }}
+          name: Auto build #${{ github.run_number }}
+          body: |
+            自动编译产物，提交 ${{ github.sha }}。
+            直接下载下方附件使用。
+          files: release-assets/**
+          fail_on_unmatched_files: true

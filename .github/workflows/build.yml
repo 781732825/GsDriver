@@ -74,7 +74,7 @@ jobs:
           path: release-assets
           merge-multiple: true
       - name: Zip release assets
-          run: cd release-assets && zip -r ../GsDriver-auto-build-${{ github.run_number }}.zip .
+        run: cd release-assets && zip -r ../GsDriver-auto-build-${{ github.run_number }}.zip .
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -85,5 +85,5 @@ jobs:
             直接下载下方附件使用。
           files: GsDriver-auto-build-*.zip
           draft: false
-        make_latest: true
-        fail_on_unmatched_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
